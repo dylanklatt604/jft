@@ -1,5 +1,5 @@
 /* ==========================================================================
-   MetroVan Teen Jobs — Application Logic
+   Tyler's Jobs — Application Logic
    Zero dependencies, localStorage tracker & theme, accessible modals/drawers
    ========================================================================== */
 
@@ -12,6 +12,7 @@
   };
 
   const COMMUTE_STORAGE_KEY = 'mv_teen_jobs_commute_v1';
+  const SNAKE_BEST_KEY = 'mv_snake_best';
 
   // Local Metro Vancouver station/hub fallback if geocoder is offline
   const LOCAL_METRO_VAN_STOPS = [
@@ -64,29 +65,21 @@
   };
 
   const TRANSIT_MATCHERS = {
-    expo: {
-      label: 'Expo Line',
-      pattern: /\b(expo line|king george|surrey central|metrotown|edmonds|new westminster|stadium|main street|science world|braid|scott rd|joyce|commercial|waterfront)\b/i
+    malls: {
+      label: 'Malls',
+      pattern: /\b(metrotown|guildford|lougheed|brentwood|coquitlam town centre|willowbrook|mall|richmond[–-]brighouse)\b/i
     },
-    millennium: {
-      label: 'Millennium Line',
-      pattern: /\b(millennium|lougheed|brentwood|lincoln|coquitlam central|moody|burquitlam)\b/i
+    downtown: {
+      label: 'Downtown',
+      pattern: /\b(downtown|yaletown|false creek|library square|waterfront|lonsdale quay|south granville)\b/i
     },
-    canada: {
-      label: 'Canada Line',
-      pattern: /\b(canada line|richmond[–-]brighouse|oakridge|yaletown|broadway[–-]city hall|bridgeport|lansdowne)\b/i
+    'parks-rec': {
+      label: 'Parks & Rec',
+      pattern: /\b(parks|rec|recreation|camp|lifeguard|soccer|fields|pne|playland|gardens)\b/i
     },
-    rapidbus: {
-      label: 'RapidBus (R1–R5 / 99)',
-      pattern: /\b(rapidbus|rapid|r1|r2|r4|r5|99 b-line)\b/i
-    },
-    seabus: {
-      label: 'SeaBus / North Shore',
-      pattern: /\b(seabus|lonsdale|north vancouver|north shore|delbrook)\b/i
-    },
-    mall: {
-      label: 'Mall & Town Centre Hubs',
-      pattern: /\b(metrotown|guildford|lougheed|brentwood|town centre|willowbrook|mall|richmond[–-]brighouse)\b/i
+    'town-centres': {
+      label: 'Town Centres',
+      pattern: /\b(town centre|city centre|metrotown|uptown new west|brentwood|lougheed|guildford|lower lonsdale)\b/i
     }
   };
 
@@ -162,6 +155,31 @@
     lastFocusedElement: null
   };
 
+  const SNAKE_GRID = 20;
+  const SNAKE_STEP_MS = 125;
+
+  const SNAKE_VECTORS = {
+    up: { x: 0, y: -1 },
+    down: { x: 0, y: 1 },
+    left: { x: -1, y: 0 },
+    right: { x: 1, y: 0 }
+  };
+
+  const snakeState = {
+    body: [],
+    dir: { x: 1, y: 0 },
+    nextDir: { x: 1, y: 0 },
+    food: { x: 14, y: 10 },
+    score: 0,
+    best: loadSnakeBest(),
+    running: false,
+    started: false,
+    gameOver: false,
+    rafId: null,
+    lastFrameTs: 0,
+    accumulator: 0
+  };
+
   // Cached DOM references
   const dom = {};
   var initialized = false;
@@ -178,30 +196,13 @@
     init();
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', startApp);
-  } else {
-    startApp();
-  }
-
-  // If Leaflet finishes loading after DOMContentLoaded, ensure map initializes cleanly
-  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-    window.addEventListener('load', function () {
-      if (!mapState.map && dom.jobsMap && typeof window.L !== 'undefined') {
-        initMap();
-        if (state.jobs.length > 0) {
-          syncMapToJobs(getFilteredJobs(), true);
-        }
-      }
-    });
-  }
-
   function init() {
     cacheDom();
     try { syncThemeButton(); } catch (e) { /* safe fallback */ }
     try { syncCommuteControls(); } catch (e) { /* safe fallback */ }
     try { bindEvents(); } catch (e) { /* safe fallback */ }
     try { updateTrackerBadge(); } catch (e) { /* safe fallback */ }
+    try { initSnake(); } catch (e) { /* safe fallback */ }
     initMap();
     loadJobs();
   }
@@ -210,11 +211,13 @@
     dom.brandHome = document.getElementById('brand-home');
     dom.tabBrowse = document.getElementById('tab-browse');
     dom.tabTracker = document.getElementById('tab-tracker');
+    dom.tabSnake = document.getElementById('tab-snake');
     dom.trackerCount = document.getElementById('tracker-count');
     dom.themeToggle = document.getElementById('theme-toggle');
 
     dom.browseView = document.getElementById('browse-view');
     dom.trackerView = document.getElementById('tracker-view');
+    dom.snakeView = document.getElementById('snake-view');
 
     dom.agePills = Array.from(document.querySelectorAll('.age-pill'));
     dom.resultsCount = document.getElementById('results-count');
@@ -274,6 +277,15 @@
 
     dom.rulesDrawer = document.getElementById('rules-drawer');
     dom.toast = document.getElementById('toast');
+
+    dom.snakeBackBtn = document.getElementById('snake-back-btn');
+    dom.snakeScore = document.getElementById('snake-score');
+    dom.snakeBest = document.getElementById('snake-best');
+    dom.snakePauseBtn = document.getElementById('snake-pause-btn');
+    dom.snakeRestartBtn = document.getElementById('snake-restart-btn');
+    dom.snakeCanvas = document.getElementById('snake-canvas');
+    dom.snakeStatus = document.getElementById('snake-status');
+    dom.snakeDpadBtns = Array.from(document.querySelectorAll('.dpad-btn[data-snake-dir]'));
   }
 
   function bindEvents() {
@@ -283,6 +295,9 @@
     });
     on(dom.tabTracker, 'click', function () {
       switchView('tracker');
+    });
+    on(dom.tabSnake, 'click', function () {
+      switchView('snake');
     });
     on(dom.brandHome, 'click', function (e) {
       e.preventDefault();
@@ -294,6 +309,29 @@
     });
     on(dom.trackerBrowseBtn, 'click', function () {
       switchView('browse');
+    });
+    on(dom.snakeBackBtn, 'click', function () {
+      switchView('browse');
+    });
+
+    // Snake controls
+    on(dom.snakePauseBtn, 'click', function () {
+      if (dom.snakePauseBtn && typeof dom.snakePauseBtn.blur === 'function') dom.snakePauseBtn.blur();
+      toggleSnakePause();
+    });
+    on(dom.snakeRestartBtn, 'click', function () {
+      if (dom.snakeRestartBtn && typeof dom.snakeRestartBtn.blur === 'function') dom.snakeRestartBtn.blur();
+      resetSnake(true);
+    });
+    (dom.snakeDpadBtns || []).forEach(function (btn) {
+      on(btn, 'click', function () {
+        handleSnakeDirectionInput(btn.getAttribute('data-snake-dir'));
+      });
+    });
+    on(document, 'visibilitychange', function () {
+      if (document.hidden && snakeState.running) {
+        pauseSnake('Paused while tab is inactive.');
+      }
     });
 
     // Theme toggle
@@ -313,15 +351,19 @@
       }
     });
 
-    // Escape key closes open modal/drawer
+    // Escape key closes open modal/drawer; guarded Snake steering when in Snake view
     on(document, 'keydown', function (e) {
       if (e.key === 'Escape') {
         if (dom.rulesDrawer && !dom.rulesDrawer.hidden) {
           closeOverlay('rules-drawer');
+          return;
         } else if (dom.prepModal && !dom.prepModal.hidden) {
           closeOverlay('prep-modal');
+          return;
         }
       }
+
+      handleSnakeKeydown(e);
     });
 
     // Age Selector pills
@@ -681,11 +723,14 @@
     return VERIFICATION_META[type] || VERIFICATION_META.community;
   }
 
-  function matchesTransit(job, corridor) {
-    if (corridor === 'all') return true;
-    var matcher = TRANSIT_MATCHERS[corridor];
+  function matchesTransit(job, area) {
+    if (area === 'all') return true;
+    if (Array.isArray(job.areaTags)) {
+      return job.areaTags.indexOf(area) !== -1;
+    }
+    var matcher = TRANSIT_MATCHERS[area];
     if (!matcher) return true;
-    var haystack = [job.transitNote, job.neighborhood, job.city].join(' ');
+    var haystack = [job.transitNote, job.neighborhood, job.city, job.category, job.employer].join(' ');
     return matcher.pattern.test(haystack);
   }
 
@@ -836,7 +881,7 @@
     }
     if (f.transit !== 'all') {
       var tLabel = TRANSIT_MATCHERS[f.transit] ? TRANSIT_MATCHERS[f.transit].label : f.transit;
-      chips.push({ key: 'transit', label: 'Transit: ' + tLabel });
+      chips.push({ key: 'transit', label: 'Area: ' + tLabel });
     }
     if (f.category !== 'all') {
       chips.push({ key: 'category', label: 'Category: ' + f.category });
@@ -1391,19 +1436,44 @@
      ------------------------------------------------------------------------ */
 
   function switchView(nextView) {
+    var prevView = state.view;
     state.view = nextView;
     var isBrowse = nextView === 'browse';
+    var isTracker = nextView === 'tracker';
+    var isSnake = nextView === 'snake';
 
-    dom.browseView.hidden = !isBrowse;
-    dom.trackerView.hidden = isBrowse;
+    if (prevView === 'snake' && !isSnake && snakeState.running) {
+      pauseSnake('Paused — press Space or Resume to continue.');
+    }
 
-    dom.tabBrowse.classList.toggle('is-active', isBrowse);
-    dom.tabBrowse.setAttribute('aria-pressed', String(isBrowse));
-    dom.tabTracker.classList.toggle('is-active', !isBrowse);
-    dom.tabTracker.setAttribute('aria-pressed', String(!isBrowse));
+    if (dom.browseView) dom.browseView.hidden = !isBrowse;
+    if (dom.trackerView) dom.trackerView.hidden = !isTracker;
+    if (dom.snakeView) dom.snakeView.hidden = !isSnake;
 
-    if (!isBrowse) {
+    if (dom.tabBrowse) {
+      dom.tabBrowse.classList.toggle('is-active', isBrowse);
+      dom.tabBrowse.setAttribute('aria-pressed', String(isBrowse));
+    }
+    if (dom.tabTracker) {
+      dom.tabTracker.classList.toggle('is-active', isTracker);
+      dom.tabTracker.setAttribute('aria-pressed', String(isTracker));
+    }
+    if (dom.tabSnake) {
+      dom.tabSnake.classList.toggle('is-active', isSnake);
+      dom.tabSnake.setAttribute('aria-pressed', String(isSnake));
+    }
+
+    if (isTracker) {
       renderTracker();
+    } else if (isSnake) {
+      if (!snakeState.started || snakeState.body.length === 0 || snakeState.gameOver) {
+        resetSnake(true);
+      } else {
+        drawSnakeBoard();
+        if (!snakeState.running) {
+          startSnakeLoop();
+        }
+      }
     } else {
       renderBrowse();
       if (mapState.map) {
@@ -1427,6 +1497,9 @@
       // Ignore storage restrictions
     }
     syncThemeButton();
+    if (state.view === 'snake') {
+      drawSnakeBoard();
+    }
   }
 
   function syncThemeButton() {
@@ -1439,6 +1512,9 @@
   function openOverlay(overlayId, triggerEl) {
     var overlay = document.getElementById(overlayId);
     if (!overlay) return;
+    if (snakeState.running) {
+      pauseSnake('Paused — press Space or Resume to continue.');
+    }
     if (triggerEl) {
       state.lastFocusedElement = triggerEl;
     }
@@ -2123,6 +2199,365 @@
   }
 
   /* ------------------------------------------------------------------------
+     Snake Break Mini-Game (Fixed-Timestep HTML5 Canvas)
+     ------------------------------------------------------------------------ */
+
+  function loadSnakeBest() {
+    try {
+      var raw = localStorage.getItem(SNAKE_BEST_KEY);
+      var parsed = parseInt(raw, 10);
+      return isFinite(parsed) && parsed > 0 ? parsed : 0;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  function persistSnakeBest(val) {
+    try {
+      localStorage.setItem(SNAKE_BEST_KEY, String(val));
+    } catch (e) {
+      // Ignore storage restrictions
+    }
+  }
+
+  function initSnake() {
+    resetSnake(false);
+  }
+
+  function resetSnake(autoStart) {
+    stopSnakeLoop();
+    snakeState.body = [
+      { x: 10, y: 10 },
+      { x: 9, y: 10 },
+      { x: 8, y: 10 }
+    ];
+    snakeState.dir = { x: 1, y: 0 };
+    snakeState.nextDir = { x: 1, y: 0 };
+    snakeState.score = 0;
+    snakeState.gameOver = false;
+    snakeState.started = Boolean(autoStart);
+    snakeState.running = false;
+    snakeState.accumulator = 0;
+    snakeState.lastFrameTs = 0;
+    snakeState.food = spawnSnakeFood(snakeState.body);
+
+    syncSnakeHud();
+    drawSnakeBoard();
+
+    if (autoStart) {
+      startSnakeLoop();
+    } else {
+      setSnakeStatus('Press an arrow key, WASD, or Start to play.');
+    }
+  }
+
+  function spawnSnakeFood(body) {
+    var occupied = {};
+    body.forEach(function (seg) {
+      occupied[seg.x + ',' + seg.y] = true;
+    });
+    var free = [];
+    for (var y = 0; y < SNAKE_GRID; y += 1) {
+      for (var x = 0; x < SNAKE_GRID; x += 1) {
+        if (!occupied[x + ',' + y]) {
+          free.push({ x: x, y: y });
+        }
+      }
+    }
+    if (free.length === 0) return { x: 0, y: 0 };
+    return free[Math.floor(Math.random() * free.length)];
+  }
+
+  function isOppositeDir(a, b) {
+    return a.x + b.x === 0 && a.y + b.y === 0;
+  }
+
+  function handleSnakeDirectionInput(dirName) {
+    var vec = SNAKE_VECTORS[dirName];
+    if (!vec) return;
+    if (snakeState.gameOver) return;
+
+    // Prevent 180-degree self-reversal against last applied movement direction
+    if (!isOppositeDir(snakeState.dir, vec)) {
+      snakeState.nextDir = { x: vec.x, y: vec.y };
+    }
+
+    if (!snakeState.running) {
+      snakeState.started = true;
+      startSnakeLoop();
+    }
+  }
+
+  function isEditableTarget(target) {
+    if (!target) return false;
+    var tag = target.tagName ? String(target.tagName).toUpperCase() : '';
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || Boolean(target.isContentEditable);
+  }
+
+  function handleSnakeKeydown(e) {
+    if (state.view !== 'snake') return;
+    if (dom.rulesDrawer && !dom.rulesDrawer.hidden) return;
+    if (dom.prepModal && !dom.prepModal.hidden) return;
+    if (isEditableTarget(e.target)) return;
+
+    var key = e.key;
+    var dirMap = {
+      ArrowUp: 'up',
+      w: 'up',
+      W: 'up',
+      ArrowDown: 'down',
+      s: 'down',
+      S: 'down',
+      ArrowLeft: 'left',
+      a: 'left',
+      A: 'left',
+      ArrowRight: 'right',
+      d: 'right',
+      D: 'right'
+    };
+
+    if (dirMap[key]) {
+      e.preventDefault();
+      handleSnakeDirectionInput(dirMap[key]);
+      return;
+    }
+
+    if (key === ' ' || key === 'Spacebar') {
+      e.preventDefault();
+      if (snakeState.gameOver) {
+        resetSnake(true);
+      } else {
+        toggleSnakePause();
+      }
+    }
+  }
+
+  function toggleSnakePause() {
+    if (snakeState.gameOver) {
+      resetSnake(true);
+      return;
+    }
+    if (snakeState.running) {
+      pauseSnake('Paused — press Space or Resume to continue.');
+    } else {
+      snakeState.started = true;
+      startSnakeLoop();
+    }
+  }
+
+  function startSnakeLoop() {
+    if (snakeState.running || snakeState.gameOver) return;
+    snakeState.running = true;
+    snakeState.lastFrameTs = 0;
+    snakeState.accumulator = 0;
+    syncSnakeHud();
+    setSnakeStatus('Playing — collect food, avoid walls and yourself.');
+
+    var raf = typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function'
+      ? window.requestAnimationFrame.bind(window)
+      : function (cb) { return setTimeout(function () { cb(Date.now()); }, 16); };
+
+    function frame(ts) {
+      if (!snakeState.running) return;
+      if (state.view !== 'snake') {
+        pauseSnake('Paused — press Space or Resume to continue.');
+        return;
+      }
+      if (!snakeState.lastFrameTs) {
+        snakeState.lastFrameTs = ts;
+      }
+      var delta = Math.min(250, Math.max(0, ts - snakeState.lastFrameTs));
+      snakeState.lastFrameTs = ts;
+      snakeState.accumulator += delta;
+
+      while (snakeState.accumulator >= SNAKE_STEP_MS && snakeState.running) {
+        stepSnake();
+        snakeState.accumulator -= SNAKE_STEP_MS;
+      }
+
+      drawSnakeBoard();
+      if (snakeState.running) {
+        snakeState.rafId = raf(frame);
+      }
+    }
+
+    snakeState.rafId = raf(frame);
+  }
+
+  function pauseSnake(message) {
+    stopSnakeLoop();
+    snakeState.running = false;
+    syncSnakeHud();
+    if (!snakeState.gameOver && message) {
+      setSnakeStatus(message);
+    }
+    drawSnakeBoard();
+  }
+
+  function stopSnakeLoop() {
+    if (snakeState.rafId !== null) {
+      if (typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
+        window.cancelAnimationFrame(snakeState.rafId);
+      } else {
+        clearTimeout(snakeState.rafId);
+      }
+      snakeState.rafId = null;
+    }
+  }
+
+  function stepSnake() {
+    if (snakeState.gameOver) return;
+    if (!snakeState.body || snakeState.body.length === 0) {
+      resetSnake(true);
+      return;
+    }
+
+    if (!isOppositeDir(snakeState.dir, snakeState.nextDir)) {
+      snakeState.dir = { x: snakeState.nextDir.x, y: snakeState.nextDir.y };
+    }
+
+    var head = snakeState.body[0];
+    var nextHead = {
+      x: head.x + snakeState.dir.x,
+      y: head.y + snakeState.dir.y
+    };
+
+    // Wall collision
+    if (nextHead.x < 0 || nextHead.x >= SNAKE_GRID || nextHead.y < 0 || nextHead.y >= SNAKE_GRID) {
+      endSnakeGame();
+      return;
+    }
+
+    var willEat = nextHead.x === snakeState.food.x && nextHead.y === snakeState.food.y;
+    var checkLength = willEat ? snakeState.body.length : snakeState.body.length - 1;
+
+    // Self collision
+    for (var i = 0; i < checkLength; i += 1) {
+      if (snakeState.body[i].x === nextHead.x && snakeState.body[i].y === nextHead.y) {
+        endSnakeGame();
+        return;
+      }
+    }
+
+    snakeState.body.unshift(nextHead);
+    if (willEat) {
+      snakeState.score += 1;
+      if (snakeState.score > snakeState.best) {
+        snakeState.best = snakeState.score;
+        persistSnakeBest(snakeState.best);
+      }
+      snakeState.food = spawnSnakeFood(snakeState.body);
+      syncSnakeHud();
+    } else {
+      snakeState.body.pop();
+    }
+  }
+
+  function endSnakeGame() {
+    stopSnakeLoop();
+    snakeState.running = false;
+    snakeState.gameOver = true;
+    syncSnakeHud();
+    setSnakeStatus('Game over (score ' + snakeState.score + ') — press Space or Restart to play again.');
+  }
+
+  function syncSnakeHud() {
+    if (dom.snakeScore) dom.snakeScore.textContent = String(snakeState.score);
+    if (dom.snakeBest) dom.snakeBest.textContent = String(snakeState.best);
+    if (dom.snakePauseBtn) {
+      if (snakeState.running) {
+        dom.snakePauseBtn.textContent = 'Pause';
+      } else if (snakeState.gameOver || !snakeState.started) {
+        dom.snakePauseBtn.textContent = 'Start';
+      } else {
+        dom.snakePauseBtn.textContent = 'Resume';
+      }
+    }
+  }
+
+  function setSnakeStatus(text) {
+    if (dom.snakeStatus) {
+      dom.snakeStatus.textContent = text;
+    }
+  }
+
+  function drawSnakeBoard() {
+    if (!dom.snakeCanvas || typeof dom.snakeCanvas.getContext !== 'function') return;
+    var ctx = dom.snakeCanvas.getContext('2d');
+    if (!ctx) return;
+
+    var w = dom.snakeCanvas.width || 400;
+    var h = dom.snakeCanvas.height || 400;
+    var cell = w / SNAKE_GRID;
+    var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+
+    var bgColor = isDark ? '#131615' : '#faf9f6';
+    var gridColor = isDark ? '#232826' : '#e8e6df';
+    var headColor = isDark ? '#6ee7b7' : '#142e27';
+    var bodyColor = isDark ? '#34d399' : '#1e463b';
+    var eyeColor = isDark ? '#0f1714' : '#ffffff';
+    var foodColor = isDark ? '#fb923c' : '#c2410c';
+
+    ctx.fillStyle = bgColor;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle hairline grid
+    ctx.strokeStyle = gridColor;
+    ctx.lineWidth = 1;
+    for (var i = 1; i < SNAKE_GRID; i += 1) {
+      var pos = Math.round(i * cell) + 0.5;
+      ctx.beginPath();
+      ctx.moveTo(pos, 0);
+      ctx.lineTo(pos, h);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(0, pos);
+      ctx.lineTo(w, pos);
+      ctx.stroke();
+    }
+
+    // Food
+    ctx.fillStyle = foodColor;
+    ctx.beginPath();
+    ctx.arc(
+      snakeState.food.x * cell + cell / 2,
+      snakeState.food.y * cell + cell / 2,
+      cell * 0.34,
+      0,
+      Math.PI * 2
+    );
+    ctx.fill();
+
+    // Snake segments
+    snakeState.body.forEach(function (seg, idx) {
+      ctx.fillStyle = idx === 0 ? headColor : bodyColor;
+      var pad = idx === 0 ? 1.5 : 2;
+      ctx.fillRect(
+        seg.x * cell + pad,
+        seg.y * cell + pad,
+        cell - pad * 2,
+        cell - pad * 2
+      );
+
+      // Subtle directional eyes on the head so facing direction is obvious
+      if (idx === 0) {
+        ctx.fillStyle = eyeColor;
+        var cx = seg.x * cell + cell / 2;
+        var cy = seg.y * cell + cell / 2;
+        var dx = snakeState.dir.x;
+        var dy = snakeState.dir.y;
+        var e1x = cx + dx * 3.5 - dy * 3.2;
+        var e1y = cy + dy * 3.5 + dx * 3.2;
+        var e2x = cx + dx * 3.5 + dy * 3.2;
+        var e2y = cy + dy * 3.5 - dx * 3.2;
+        ctx.fillRect(e1x - 1.3, e1y - 1.3, 2.6, 2.6);
+        ctx.fillRect(e2x - 1.3, e2y - 1.3, 2.6, 2.6);
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
      Utilities
      ------------------------------------------------------------------------ */
 
@@ -2145,5 +2580,24 @@
 
   function cssEscape(value) {
     return String(value).replace(/["\\]/g, '\\$&');
+  }
+
+  // Boot after all const/state declarations are initialized (avoids TDZ when defer runs at readyState === 'interactive')
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startApp);
+  } else {
+    startApp();
+  }
+
+  // If Leaflet finishes loading after DOMContentLoaded, ensure map initializes cleanly
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('load', function () {
+      if (!mapState.map && dom.jobsMap && typeof window.L !== 'undefined') {
+        initMap();
+        if (state.jobs.length > 0) {
+          syncMapToJobs(getFilteredJobs(), true);
+        }
+      }
+    });
   }
 })();

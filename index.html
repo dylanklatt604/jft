@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MetroVan Teen Jobs — Transit-First Youth Job Board for Ages 14–18+</title>
+  <title>Tyler's Jobs — Transit-First Youth Job Board for Ages 14–18+</title>
   <meta name="description" content="Find Metro Vancouver teen jobs you can actually transit to. Verified hiring ages (14–18+), SkyTrain and bus proximity, BC $18.25/hr minimum wage prep guides, and a zero-account application tracker.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
   <script>
     (function () {
       try {
@@ -30,7 +30,7 @@
   <header class="site-header">
     <div class="container header-inner">
       <div class="brand-group">
-        <a href="#browse" class="brand" id="brand-home" aria-label="MetroVan Teen Jobs home">
+        <a href="#browse" class="brand" id="brand-home" aria-label="Tyler's Jobs home">
           <span class="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="4" y="3" width="16" height="14" rx="3"></rect>
@@ -43,7 +43,7 @@
             </svg>
           </span>
           <span class="brand-text">
-            <span class="brand-name">MetroVan Teen Jobs</span>
+            <span class="brand-name">Tyler's Jobs</span>
             <span class="brand-sub">Transit-first • Ages 14–18+</span>
           </span>
         </a>
@@ -56,6 +56,9 @@
         <button type="button" class="nav-tab" id="tab-tracker" data-view="tracker" aria-pressed="false">
           My Tracker
           <span class="nav-badge" id="tracker-count" aria-label="0 saved jobs">0</span>
+        </button>
+        <button type="button" class="nav-tab" id="tab-snake" data-view="snake" aria-pressed="false">
+          Snake Break
         </button>
       </nav>
 
@@ -169,12 +172,10 @@
               <button type="button" class="transit-chip commute-time-chip" data-commute-max="60" aria-pressed="false">&le; 60 min</button>
               <span class="chips-divider" aria-hidden="true"></span>
               <button type="button" class="transit-chip is-active" data-transit="all" aria-pressed="true">All Areas</button>
-              <button type="button" class="transit-chip" data-transit="expo" aria-pressed="false">Expo Line</button>
-              <button type="button" class="transit-chip" data-transit="millennium" aria-pressed="false">Millennium Line</button>
-              <button type="button" class="transit-chip" data-transit="canada" aria-pressed="false">Canada Line</button>
-              <button type="button" class="transit-chip" data-transit="rapidbus" aria-pressed="false">RapidBus (R1–R5)</button>
-              <button type="button" class="transit-chip" data-transit="seabus" aria-pressed="false">SeaBus / North Shore</button>
-              <button type="button" class="transit-chip" data-transit="mall" aria-pressed="false">Mall Hubs</button>
+              <button type="button" class="transit-chip" data-transit="malls" aria-pressed="false">Malls</button>
+              <button type="button" class="transit-chip" data-transit="downtown" aria-pressed="false">Downtown</button>
+              <button type="button" class="transit-chip" data-transit="parks-rec" aria-pressed="false">Parks &amp; Rec</button>
+              <button type="button" class="transit-chip" data-transit="town-centres" aria-pressed="false">Town Centres</button>
             </div>
           </div>
         </div>
@@ -394,152 +395,68 @@
         </div>
       </div>
     </section>
+
+    <!-- SNAKE BREAK VIEW (Third Top-Nav View) -->
+    <section id="snake-view" class="view-section" hidden>
+      <div class="container snake-container">
+        <div class="snake-card">
+          <div class="snake-header">
+            <div>
+              <p class="hero-kicker">Quick study &amp; job-hunt break</p>
+              <h1>instead of applying for a job, play with a snake</h1>
+              <p class="snake-subcopy">Arrow keys or WASD to steer &middot; Space to pause</p>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="snake-back-btn">&larr; Back to Browse</button>
+          </div>
+
+          <div class="snake-toolbar">
+            <div class="snake-stats" aria-live="polite">
+              <div class="snake-stat">
+                <span class="snake-stat-label">Score</span>
+                <strong class="snake-stat-value" id="snake-score">0</strong>
+              </div>
+              <div class="snake-stat">
+                <span class="snake-stat-label">Best</span>
+                <strong class="snake-stat-value" id="snake-best">0</strong>
+              </div>
+            </div>
+
+            <div class="snake-actions">
+              <button type="button" class="btn btn-subtle btn-sm" id="snake-pause-btn">Start</button>
+              <button type="button" class="btn btn-primary btn-sm" id="snake-restart-btn">Restart</button>
+            </div>
+          </div>
+
+          <div class="snake-board-area">
+            <div class="snake-canvas-wrap">
+              <canvas
+                id="snake-canvas"
+                class="snake-canvas"
+                width="400"
+                height="400"
+                aria-label="Snake game board"
+              ></canvas>
+            </div>
+            <p class="snake-status" id="snake-status" aria-live="polite">Press an arrow key, WASD, or Start to play.</p>
+
+            <!-- Touch / Mobile D-Pad -->
+            <div class="snake-dpad" role="group" aria-label="Directional controls">
+              <button type="button" class="btn btn-subtle dpad-btn dpad-up" data-snake-dir="up" aria-label="Steer up">&uarr;</button>
+              <button type="button" class="btn btn-subtle dpad-btn dpad-left" data-snake-dir="left" aria-label="Steer left">&larr;</button>
+              <button type="button" class="btn btn-subtle dpad-btn dpad-down" data-snake-dir="down" aria-label="Steer down">&darr;</button>
+              <button type="button" class="btn btn-subtle dpad-btn dpad-right" data-snake-dir="right" aria-label="Steer right">&rarr;</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
       <p>
-        <strong>MetroVan Teen Jobs</strong> — Built for Metro Vancouver teens (14–18+) &amp; parents. Always verify final hiring terms directly with the employer.
+        <strong>Tyler's Jobs</strong> — Built for Metro Vancouver teens (14–18+) &amp; parents. Always verify final hiring terms directly with the employer.
       </p>
       <div class="footer-links">
         <button type="button" class="text-btn rules-trigger">BC Youth Work Rules</button>
-        <a href="https://www2.gov.bc.ca/gov/content/employment-business/employment-standards-advice/employment-standards/hiring/young-people" target="_blank" rel="noopener noreferrer">Official gov.bc.ca Youth Hiring Guide ↗</a>
-      </div>
-    </div>
-  </footer>
-
-  <!-- QUICK PREP MODAL -->
-  <div class="overlay" id="prep-modal" role="dialog" aria-modal="true" aria-labelledby="prep-modal-title" hidden>
-    <div class="overlay-backdrop" data-close-overlay="prep-modal"></div>
-    <div class="modal-sheet" tabindex="-1">
-      <div class="modal-header">
-        <div class="modal-header-top">
-          <div class="modal-badges" id="prep-badges"></div>
-          <button type="button" class="icon-btn close-btn" data-close-overlay="prep-modal" aria-label="Close Quick Prep">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M18 6 6 18"></path>
-              <path d="m6 6 12 12"></path>
-            </svg>
-          </button>
-        </div>
-        <h2 id="prep-modal-title" class="modal-title"></h2>
-        <p id="prep-modal-employer" class="modal-subtitle"></p>
-      </div>
-
-      <div class="modal-body" id="prep-modal-body">
-        <!-- Populated dynamically by app.js -->
-      </div>
-
-      <div class="modal-footer" id="prep-modal-footer">
-        <!-- Populated dynamically by app.js -->
-      </div>
-    </div>
-  </div>
-
-  <!-- BC YOUTH WORK RULES SLIDE-OVER DRAWER -->
-  <div class="overlay overlay-drawer" id="rules-drawer" role="dialog" aria-modal="true" aria-labelledby="rules-drawer-title" hidden>
-    <div class="overlay-backdrop" data-close-overlay="rules-drawer"></div>
-    <aside class="drawer-panel" tabindex="-1">
-      <div class="drawer-header">
-        <div>
-          <span class="drawer-eyebrow">Plain-English Legal Guide</span>
-          <h2 id="rules-drawer-title">BC Youth Work Rules</h2>
-        </div>
-        <button type="button" class="icon-btn close-btn" data-close-overlay="rules-drawer" aria-label="Close BC Youth Work Rules">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M18 6 6 18"></path>
-            <path d="m6 6 12 12"></path>
-          </svg>
-        </button>
-      </div>
-
-      <div class="drawer-body">
-        <div class="rules-callout rules-wage">
-          <h3>BC Minimum Wage &amp; Pay Protections (All Ages)</h3>
-          <p>
-            <strong>$18.25/hr</strong> is BC's general minimum wage (effective June 1, 2026). There is <strong>no lower "student" or "training" wage</strong> in British Columbia—14-year-olds earn the exact same minimum wage from day one.
-          </p>
-          <ul class="rules-list">
-            <li><strong>Minimum reporting pay:</strong> If you show up for a scheduled shift and get sent home early, you must be paid for at least <strong>2 hours</strong>.</li>
-            <li><strong>No unfair deductions:</strong> Employers cannot deduct uniform costs, till shortages, broken dishes, or customer walk-outs from your pay.</li>
-          </ul>
-        </div>
-
-        <section class="rules-card">
-          <div class="rules-card-head">
-            <span class="age-chip age-chip-14">Ages 14–15</span>
-            <h3>"Light Work" Rules &amp; Consent</h3>
-          </div>
-          <p>
-            In BC, 14- and 15-year-olds can legally work in approved <strong>light work</strong> jobs without waiting for a government permit.
-          </p>
-          <ul class="rules-list">
-            <li><strong>Written parent/guardian consent:</strong> Mandatory. Your employer must keep a signed letter or consent form on file before you start.</li>
-            <li><strong>Permit basics:</strong> <strong>No government permit is needed</strong> for light work. An employer only needs a BC Employment Standards child employment permit if duties go outside light work.</li>
-            <li><strong>Supervision:</strong> Must work under the direct supervision of an adult (19+).</li>
-            <li><strong>Approved light work:</strong> Cashier, retail/stocking, food prep &amp; bussing (non-alcoholic), dishwashing, camp assistant, referee, lifeguard, office/admin, yard work.</li>
-            <li><strong>Not allowed:</strong> Heavy machinery, construction sites, industrial equipment, or spending extended time inside walk-in freezers/coolers.</li>
-          </ul>
-        </section>
-
-        <section class="rules-card">
-          <div class="rules-card-head">
-            <span class="age-chip age-chip-15">Hours</span>
-            <h3>School-Hour &amp; Weekly Limits</h3>
-          </div>
-          <p>
-            For youth <strong>under 15 (age 14)</strong>, BC strictly caps hours to protect schoolwork:
-          </p>
-          <div class="rules-grid-stats">
-            <div class="rule-stat">
-              <strong>4 hrs</strong>
-              <span>Max on a school day</span>
-            </div>
-            <div class="rule-stat">
-              <strong>7 hrs</strong>
-              <span>Max on non-school day</span>
-            </div>
-            <div class="rule-stat">
-              <strong>20 hrs</strong>
-              <span>Max in a school week</span>
-            </div>
-            <div class="rule-stat">
-              <strong>35 hrs</strong>
-              <span>Max on school breaks</span>
-            </div>
-          </div>
-          <p class="rules-footnote">
-            Cannot work during regular school hours. At <strong>age 15</strong>, standard BC hour/overtime rules apply, but light-work safety limits and written parent consent are still required until you turn 16.
-          </p>
-        </section>
-
-        <section class="rules-card">
-          <div class="rules-card-head">
-            <span class="age-chip age-chip-16">Ages 16+</span>
-            <h3>Standard BC Working Age</h3>
-          </div>
-          <ul class="rules-list">
-            <li><strong>No permit or parent consent needed</strong> for standard jobs in BC once you turn 16.</li>
-            <li><strong>Standard hours &amp; overtime:</strong> Overtime (1.5x pay) applies after 8 hours/day or 40 hours/week.</li>
-            <li><strong>WorkSafeBC protection:</strong> 16- and 17-year-olds are still restricted from designated high-risk hazardous work (e.g., certain industrial machinery or forestry). Every worker under 25 has the right to paid safety orientation and the right to refuse unsafe work.</li>
-            <li><strong>Age 18–19 notes:</strong> Some warehouse roles require 18+ for powered equipment; serving alcohol solo in BC requires age 19+ plus Serving It Right (SIR).</li>
-          </ul>
-        </section>
-
-        <div class="rules-footer-link">
-          <p>Want to read the official BC Employment Standards wording with a parent?</p>
-          <a href="https://www2.gov.bc.ca/gov/content/employment-business/employment-standards-advice/employment-standards/hiring/young-people" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-full">
-            Open gov.bc.ca Youth Hiring Rules ↗
-          </a>
-        </div>
-      </div>
-    </aside>
-  </div>
-
-  <!-- Live Toast -->
-  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
-  <script src="app.js?v=5" defer></script>
-</body>
-</html>
+        <a href="https://www2.gov.bc.ca/gov/content/employment-business/emp
