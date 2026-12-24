@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MetroVan Teen Jobs — Transit-First Youth Job Board for Ages 14–18+</title>
+  <meta name="description" content="Find Metro Vancouver teen jobs you can actually transit to. Verified hiring ages (14–18+), SkyTrain and bus proximity, BC $18.25/hr minimum wage prep guides, and a zero-account application tracker.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="styles.css?v=5">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('mv_teen_jobs_theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to jobs</a>
+
+  <!-- Top Navigation Bar -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-group">
+        <a href="#browse" class="brand" id="brand-home" aria-label="MetroVan Teen Jobs home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="3" width="16" height="14" rx="3"></rect>
+              <path d="M4 11h16"></path>
+              <path d="M12 3v8"></path>
+              <path d="m8 17-2 4"></path>
+              <path d="m16 17 2 4"></path>
+              <circle cx="8.5" cy="14" r="1"></circle>
+              <circle cx="15.5" cy="14" r="1"></circle>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">MetroVan Teen Jobs</span>
+            <span class="brand-sub">Transit-first • Ages 14–18+</span>
+          </span>
+        </a>
+      </div>
+
+      <nav class="main-nav" aria-label="Primary views">
+        <button type="button" class="nav-tab is-active" id="tab-browse" data-view="browse" aria-pressed="true">
+          Browse Jobs
+        </button>
+        <button type="button" class="nav-tab" id="tab-tracker" data-view="tracker" aria-pressed="false">
+          My Tracker
+          <span class="nav-badge" id="tracker-count" aria-label="0 saved jobs">0</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-outline btn-sm rules-trigger" id="open-rules-btn">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+          </svg>
+          <span>BC Work Rules</span>
+        </button>
+
+        <button type="button" class="icon-btn theme-toggle" id="theme-toggle" aria-label="Switch to dark mode" title="Toggle Light / Dark Mode">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path>
+            <path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path>
+            <path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- BROWSE VIEW -->
+    <section id="browse-view" class="view-section">
+      <!-- Compact Hero Banner -->
+      <div class="hero-band">
+        <div class="container hero-inner">
+          <div class="hero-copy">
+            <p class="hero-kicker">Metro Vancouver · BC minimum wage $18.25/hr (no student discount)</p>
+            <h1>Teen jobs you can actually transit to.</h1>
+            <p class="hero-lead">
+              SkyTrain &amp; RapidBus proximity, verified hiring ages, freshness checks, and realistic interview prep—no account required.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pinned Sticky Age Selector Bar (Thumb-friendly on mobile) -->
+      <div class="age-dock" id="age-dock">
+        <div class="container age-dock-inner">
+          <div class="age-selector-wrap">
+            <span class="age-label" id="age-group-label">Your age</span>
+            <div class="age-pills" role="group" aria-labelledby="age-group-label">
+              <button type="button" class="age-pill is-active" data-age="all" aria-pressed="true">All</button>
+              <button type="button" class="age-pill" data-age="14" aria-pressed="false">14</button>
+              <button type="button" class="age-pill" data-age="15" aria-pressed="false">15</button>
+              <button type="button" class="age-pill" data-age="16" aria-pressed="false">16</button>
+              <button type="button" class="age-pill" data-age="17" aria-pressed="false">17</button>
+              <button type="button" class="age-pill" data-age="18" aria-pressed="false">18+</button>
+            </div>
+          </div>
+
+          <div class="dock-right">
+            <div class="results-counter" id="results-count" aria-live="polite">Loading jobs...</div>
+            <button type="button" class="btn btn-subtle btn-sm mobile-filter-toggle" id="mobile-filter-toggle" aria-expanded="false" aria-controls="filters-panel">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+              </svg>
+              <span>Filters</span>
+              <span class="filter-active-dot" id="mobile-filter-dot" hidden></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Top Address & Transit Strip (directly under Age Bar) -->
+      <div class="commute-strip" id="commute-strip" aria-label="Commute and transit filters">
+        <div class="container workspace-container commute-strip-inner">
+          <div class="commute-strip-top">
+            <form class="commute-form" id="commute-form" novalidate>
+              <label for="commute-input" class="chips-label commute-label">My commute</label>
+              <div class="commute-input-group">
+                <input
+                  type="text"
+                  id="commute-input"
+                  class="input-control commute-input"
+                  placeholder="Enter home address or nearest stop"
+                  autocomplete="street-address"
+                >
+                <button type="submit" class="btn btn-subtle btn-sm" id="commute-submit-btn">Set</button>
+              </div>
+              <select id="commute-max-select" class="select-control commute-select" aria-label="Max estimated commute">
+                <option value="all">Max: Any</option>
+                <option value="15">Max: 15m</option>
+                <option value="30">Max: 30m</option>
+                <option value="45">Max: 45m</option>
+                <option value="60">Max: 60m</option>
+              </select>
+              <button type="button" class="btn btn-subtle btn-sm" id="commute-clear-btn">Clear</button>
+            </form>
+            <div class="commute-status" id="commute-status" aria-live="polite" hidden></div>
+          </div>
+
+          <div class="transit-strip-row">
+            <div class="transit-chips" role="group" aria-label="Estimated public transit commute cap and transit corridors">
+              <span class="commute-time-label">Est. public transit:</span>
+              <button type="button" class="transit-chip commute-time-chip is-active" data-commute-max="all" aria-pressed="true">Any</button>
+              <button type="button" class="transit-chip commute-time-chip" data-commute-max="15" aria-pressed="false">&le; 15 min</button>
+              <button type="button" class="transit-chip commute-time-chip" data-commute-max="30" aria-pressed="false">&le; 30 min</button>
+              <button type="button" class="transit-chip commute-time-chip" data-commute-max="45" aria-pressed="false">&le; 45 min</button>
+              <button type="button" class="transit-chip commute-time-chip" data-commute-max="60" aria-pressed="false">&le; 60 min</button>
+              <span class="chips-divider" aria-hidden="true"></span>
+              <button type="button" class="transit-chip is-active" data-transit="all" aria-pressed="true">All Areas</button>
+              <button type="button" class="transit-chip" data-transit="expo" aria-pressed="false">Expo Line</button>
+              <button type="button" class="transit-chip" data-transit="millennium" aria-pressed="false">Millennium Line</button>
+              <button type="button" class="transit-chip" data-transit="canada" aria-pressed="false">Canada Line</button>
+              <button type="button" class="transit-chip" data-transit="rapidbus" aria-pressed="false">RapidBus (R1–R5)</button>
+              <button type="button" class="transit-chip" data-transit="seabus" aria-pressed="false">SeaBus / North Shore</button>
+              <button type="button" class="transit-chip" data-transit="mall" aria-pressed="false">Mall Hubs</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2-Column Split Workspace: Listings (left) + Sticky Map Pane (right) -->
+      <div class="container filters-container workspace-container">
+        <div class="workspace-split">
+          <div class="listings-column">
+            <section class="filters-panel" id="filters-panel" aria-label="Filter jobs">
+              <!-- Search + Consolidated Dropdowns -->
+              <div class="filters-grid">
+                <div class="field-group field-search">
+                  <label for="search-input" class="field-label">Search role, employer, or station</label>
+                  <div class="search-input-wrap">
+                    <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="11" cy="11" r="8"></circle>
+                      <path d="m21 21-4.3-4.3"></path>
+                    </svg>
+                    <input
+                      type="search"
+                      id="search-input"
+                      class="input-control"
+                      placeholder="e.g., Metrotown, barista, R4, lifeguard..."
+                      autocomplete="off"
+                    >
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label for="city-select" class="field-label">City</label>
+                  <select id="city-select" class="select-control">
+                    <option value="all">All Metro Vancouver</option>
+                  </select>
+                </div>
+
+                <div class="field-group">
+                  <label for="category-select" class="field-label">Category</label>
+                  <select id="category-select" class="select-control">
+                    <option value="all">All Categories</option>
+                  </select>
+                </div>
+
+                <div class="field-group">
+                  <label for="trust-select" class="field-label">Trust &amp; Freshness</label>
+                  <select id="trust-select" class="select-control">
+                    <option value="all">All Confidence Levels</option>
+                    <option value="confirmed">Manager Confirmed Only</option>
+                    <option value="high">Confirmed + Official Postings</option>
+                    <option value="fresh">Checked &lt; 7 Days Ago</option>
+                  </select>
+                </div>
+
+                <div class="field-group">
+                  <label for="sort-select" class="field-label">Sort by</label>
+                  <select id="sort-select" class="select-control">
+                    <option value="freshest">Freshest Checked</option>
+                    <option value="trust">Highest Confidence</option>
+                    <option value="age-asc">Lowest Min Age</option>
+                    <option value="pay-desc">Highest Starting Pay</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Active Filters Summary -->
+              <div class="active-filters-bar" id="active-filters-bar" hidden>
+                <div class="active-filters-list" id="active-filters-list"></div>
+                <button type="button" class="text-btn" id="clear-filters-inline">Reset all filters</button>
+              </div>
+            </section>
+
+            <!-- Jobs Grid -->
+            <div class="jobs-grid" id="jobs-grid" aria-live="polite"></div>
+
+            <!-- Empty State -->
+            <div class="empty-state" id="empty-state" hidden>
+              <div class="empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <path d="m21 21-4.3-4.3"></path>
+                  <path d="M8 11h6"></path>
+                </svg>
+              </div>
+              <h2>No Metro Vancouver jobs match those filters</h2>
+              <p id="empty-state-hint">Try expanding your transit corridor, switching cities, or resetting your filters to see all eligible teen roles.</p>
+              <button type="button" class="btn btn-primary" id="reset-filters-btn">Reset filters</button>
+            </div>
+
+            <!-- Error State -->
+            <div class="empty-state" id="error-state" hidden>
+              <div class="empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="8" x2="12" y2="12"></line>
+                  <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+              </div>
+              <h2>Couldn't load job listings</h2>
+              <p>Make sure <code>data/jobs.json</code> is accessible (if opening locally, run a quick local server like <code>python3 -m http.server</code>).</p>
+              <button type="button" class="btn btn-primary" id="retry-load-btn">Try again</button>
+            </div>
+          </div>
+
+          <!-- Sticky Metro Vancouver Interactive Map Pane -->
+          <aside class="map-pane" id="map-pane" aria-label="Interactive Metro Vancouver job map">
+            <div class="map-pane-header">
+              <div class="map-pane-title-wrap">
+                <h2 class="map-pane-title">Metro Vancouver Map</h2>
+                <span class="map-pin-count" id="map-pin-count">0 pins</span>
+              </div>
+              <div class="map-header-actions">
+                <button type="button" class="btn btn-subtle btn-sm" id="map-fit-home-btn" hidden>Fit home + jobs</button>
+                <button type="button" class="btn btn-subtle btn-sm" id="map-reset-btn">Fit all</button>
+              </div>
+            </div>
+
+            <div class="map-stage" id="map-stage">
+              <div id="jobs-map" class="jobs-map" role="region" aria-label="Job locations across Metro Vancouver"></div>
+
+              <div id="map-fallback" class="map-fallback" role="alert" hidden>
+                <div class="map-fallback-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                  </svg>
+                </div>
+                <h3>Map unavailable right now</h3>
+                <p>Job listings on the left remain fully usable. Exact map error:</p>
+                <pre class="map-fallback-error" id="map-fallback-error"></pre>
+                <button type="button" class="btn btn-outline btn-sm" id="map-retry-btn">Retry map</button>
+              </div>
+            </div>
+
+            <details class="map-legend-details" id="map-legend-details">
+              <summary class="map-legend-summary">What the pins and labels mean</summary>
+              <div class="map-legend-body">
+                <ul class="map-legend-list">
+                  <li>
+                    <span class="legend-swatch legend-confirmed" aria-hidden="true"></span>
+                    <span><strong>Forest pin:</strong> Confirmed with store manager</span>
+                  </li>
+                  <li>
+                    <span class="legend-swatch legend-official" aria-hidden="true"></span>
+                    <span><strong>Slate pin:</strong> Official employer career posting</span>
+                  </li>
+                  <li>
+                    <span class="legend-swatch legend-community" aria-hidden="true"></span>
+                    <span><strong>Ochre pin:</strong> Community-reported listing</span>
+                  </li>
+                  <li>
+                    <span class="legend-swatch legend-cluster" aria-hidden="true">3</span>
+                    <span><strong>Numbered circle:</strong> Nearby job cluster—click to zoom in</span>
+                  </li>
+                  <li>
+                    <span class="legend-swatch legend-home" aria-hidden="true">H</span>
+                    <span><strong>Home pin:</strong> Your saved commute origin (proxy estimate only)</span>
+                  </li>
+                </ul>
+                <p class="map-legend-note">
+                  Pin text (<code>14+</code>–<code>18+</code>) shows the minimum hiring age. Pins are placed near each role’s SkyTrain station, RapidBus corridor, or shopping hub.
+                </p>
+              </div>
+            </details>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- MY TRACKER VIEW (Zero-Account localStorage Application Tracker) -->
+    <section id="tracker-view" class="view-section" hidden>
+      <div class="container tracker-container">
+        <div class="tracker-header">
+          <div>
+            <p class="hero-kicker">Zero-account tracker · Saved privately on this device</p>
+            <h1>My Application Tracker</h1>
+            <p class="tracker-subtitle">
+              Bookmark jobs, track your stage from Saved to Follow Up, and keep private notes like when you dropped off your resume or who you spoke with.
+            </p>
+          </div>
+          <div class="tracker-header-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="back-to-browse-btn">← Back to Browse</button>
+          </div>
+        </div>
+
+        <!-- Status Summary Filter Pills -->
+        <div class="tracker-status-bar" role="group" aria-label="Filter tracked jobs by status">
+          <button type="button" class="status-filter-pill is-active" data-status-filter="all" aria-pressed="true">
+            All <span class="pill-count" id="count-status-all">0</span>
+          </button>
+          <button type="button" class="status-filter-pill" data-status-filter="Saved" aria-pressed="false">
+            Saved <span class="pill-count" id="count-status-Saved">0</span>
+          </button>
+          <button type="button" class="status-filter-pill" data-status-filter="Applied" aria-pressed="false">
+            Applied <span class="pill-count" id="count-status-Applied">0</span>
+          </button>
+          <button type="button" class="status-filter-pill" data-status-filter="Interview" aria-pressed="false">
+            Interview <span class="pill-count" id="count-status-Interview">0</span>
+          </button>
+          <button type="button" class="status-filter-pill" data-status-filter="Follow Up" aria-pressed="false">
+            Follow Up <span class="pill-count" id="count-status-Follow Up">0</span>
+          </button>
+        </div>
+
+        <div class="tracker-list" id="tracker-list"></div>
+
+        <!-- Tracker Empty State -->
+        <div class="empty-state" id="tracker-empty" hidden>
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path>
+            </svg>
+          </div>
+          <h2 id="tracker-empty-title">Your application tracker is empty</h2>
+          <p id="tracker-empty-text">Tap the bookmark button on any job card to save it here, update your application status, and jot down private notes.</p>
+          <button type="button" class="btn btn-primary" id="tracker-browse-btn">Browse Metro Vancouver Jobs</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>MetroVan Teen Jobs</strong> — Built for Metro Vancouver teens (14–18+) &amp; parents. Always verify final hiring terms directly with the employer.
+      </p>
+      <div class="footer-links">
+        <button type="button" class="text-btn rules-trigger">BC Youth Work Rules</button>
+        <a href="https://www2.gov.bc.ca/gov/content/employment-business/employment-standards-advice/employment-standards/hiring/young-people" target="_blank" rel="noopener noreferrer">Official gov.bc.ca Youth Hiring Guide ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- QUICK PREP MODAL -->
+  <div class="overlay" id="prep-modal" role="dialog" aria-modal="true" aria-labelledby="prep-modal-title" hidden>
+    <div class="overlay-backdrop" data-close-overlay="prep-modal"></div>
+    <div class="modal-sheet" tabindex="-1">
+      <div class="modal-header">
+        <div class="modal-header-top">
+          <div class="modal-badges" id="prep-badges"></div>
+          <button type="button" class="icon-btn close-btn" data-close-overlay="prep-modal" aria-label="Close Quick Prep">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18"></path>
+              <path d="m6 6 12 12"></path>
+            </svg>
+          </button>
+        </div>
+        <h2 id="prep-modal-title" class="modal-title"></h2>
+        <p id="prep-modal-employer" class="modal-subtitle"></p>
+      </div>
+
+      <div class="modal-body" id="prep-modal-body">
+        <!-- Populated dynamically by app.js -->
+      </div>
+
+      <div class="modal-footer" id="prep-modal-footer">
+        <!-- Populated dynamically by app.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- BC YOUTH WORK RULES SLIDE-OVER DRAWER -->
+  <div class="overlay overlay-drawer" id="rules-drawer" role="dialog" aria-modal="true" aria-labelledby="rules-drawer-title" hidden>
+    <div class="overlay-backdrop" data-close-overlay="rules-drawer"></div>
+    <aside class="drawer-panel" tabindex="-1">
+      <div class="drawer-header">
+        <div>
+          <span class="drawer-eyebrow">Plain-English Legal Guide</span>
+          <h2 id="rules-drawer-title">BC Youth Work Rules</h2>
+        </div>
+        <button type="button" class="icon-btn close-btn" data-close-overlay="rules-drawer" aria-label="Close BC Youth Work Rules">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="drawer-body">
+        <div class="rules-callout rules-wage">
+          <h3>BC Minimum Wage &amp; Pay Protections (All Ages)</h3>
+          <p>
+            <strong>$18.25/hr</strong> is BC's general minimum wage (effective June 1, 2026). There is <strong>no lower "student" or "training" wage</strong> in British Columbia—14-year-olds earn the exact same minimum wage from day one.
+          </p>
+          <ul class="rules-list">
+            <li><strong>Minimum reporting pay:</strong> If you show up for a scheduled shift and get sent home early, you must be paid for at least <strong>2 hours</strong>.</li>
+            <li><strong>No unfair deductions:</strong> Employers cannot deduct uniform costs, till shortages, broken dishes, or customer walk-outs from your pay.</li>
+          </ul>
+        </div>
+
+        <section class="rules-card">
+          <div class="rules-card-head">
+            <span class="age-chip age-chip-14">Ages 14–15</span>
+            <h3>"Light Work" Rules &amp; Consent</h3>
+          </div>
+          <p>
+            In BC, 14- and 15-year-olds can legally work in approved <strong>light work</strong> jobs without waiting for a government permit.
+          </p>
+          <ul class="rules-list">
+            <li><strong>Written parent/guardian consent:</strong> Mandatory. Your employer must keep a signed letter or consent form on file before you start.</li>
+            <li><strong>Permit basics:</strong> <strong>No government permit is needed</strong> for light work. An employer only needs a BC Employment Standards child employment permit if duties go outside light work.</li>
+            <li><strong>Supervision:</strong> Must work under the direct supervision of an adult (19+).</li>
+            <li><strong>Approved light work:</strong> Cashier, retail/stocking, food prep &amp; bussing (non-alcoholic), dishwashing, camp assistant, referee, lifeguard, office/admin, yard work.</li>
+            <li><strong>Not allowed:</strong> Heavy machinery, construction sites, industrial equipment, or spending extended time inside walk-in freezers/coolers.</li>
+          </ul>
+        </section>
+
+        <section class="rules-card">
+          <div class="rules-card-head">
+            <span class="age-chip age-chip-15">Hours</span>
+            <h3>School-Hour &amp; Weekly Limits</h3>
+          </div>
+          <p>
+            For youth <strong>under 15 (age 14)</strong>, BC strictly caps hours to protect schoolwork:
+          </p>
+          <div class="rules-grid-stats">
+            <div class="rule-stat">
+              <strong>4 hrs</strong>
+              <span>Max on a school day</span>
+            </div>
+            <div class="rule-stat">
+              <strong>7 hrs</strong>
+              <span>Max on non-school day</span>
+            </div>
+            <div class="rule-stat">
+              <strong>20 hrs</strong>
+              <span>Max in a school week</span>
+            </div>
+            <div class="rule-stat">
+              <strong>35 hrs</strong>
+              <span>Max on school breaks</span>
+            </div>
+          </div>
+          <p class="rules-footnote">
+            Cannot work during regular school hours. At <strong>age 15</strong>, standard BC hour/overtime rules apply, but light-work safety limits and written parent consent are still required until you turn 16.
+          </p>
+        </section>
+
+        <section class="rules-card">
+          <div class="rules-card-head">
+            <span class="age-chip age-chip-16">Ages 16+</span>
+            <h3>Standard BC Working Age</h3>
+          </div>
+          <ul class="rules-list">
+            <li><strong>No permit or parent consent needed</strong> for standard jobs in BC once you turn 16.</li>
+            <li><strong>Standard hours &amp; overtime:</strong> Overtime (1.5x pay) applies after 8 hours/day or 40 hours/week.</li>
+            <li><strong>WorkSafeBC protection:</strong> 16- and 17-year-olds are still restricted from designated high-risk hazardous work (e.g., certain industrial machinery or forestry). Every worker under 25 has the right to paid safety orientation and the right to refuse unsafe work.</li>
+            <li><strong>Age 18–19 notes:</strong> Some warehouse roles require 18+ for powered equipment; serving alcohol solo in BC requires age 19+ plus Serving It Right (SIR).</li>
+          </ul>
+        </section>
+
+        <div class="rules-footer-link">
+          <p>Want to read the official BC Employment Standards wording with a parent?</p>
+          <a href="https://www2.gov.bc.ca/gov/content/employment-business/employment-standards-advice/employment-standards/hiring/young-people" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-full">
+            Open gov.bc.ca Youth Hiring Rules ↗
+          </a>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Live Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
+  <script src="app.js?v=5" defer></script>
+</body>
+</html>

@@ -1,0 +1,478 @@
+[
+  {
+    "id": "mcd-metrotown-crew",
+    "title": "Crew Member (Front Counter & Drinks)",
+    "employer": "McDonald's",
+    "minAge": 14,
+    "city": "Burnaby",
+    "neighborhood": "Metrotown",
+    "transitNote": "3 min walk from Metrotown Stn (Expo Line) & Bus Loop",
+    "category": "Food & Cafe",
+    "payRange": "$18.25–$19.00/hr (BC min wage baseline)",
+    "shifts": "After school 4–8 pm (2–3x/wk) + Sat/Sun daytime",
+    "certsRequired": [
+      "Resume: Optional (quick online form)",
+      "FoodSafe Level 1: Not required (trained on-site)",
+      "Written parent consent required for ages 14–15"
+    ],
+    "verificationType": "confirmed",
+    "lastChecked": "2026-12-21",
+    "prepTips": [
+      "Put your exact after-school and weekend availability on the online application — managers filter by weekend coverage first.",
+      "For ages 14–15, ask specifically about front counter, McCafe cold drinks, or lobby roles since BC light-work rules restrict heavy fry/grill equipment."
+    ],
+    "applyUrl": "https://careers.mcdonalds.ca/"
+  },
+  {
+    "id": "cineplex-guildford-cast",
+    "title": "Cast Member (Concession & Usher)",
+    "employer": "Cineplex Cinemas",
+    "minAge": 14,
+    "city": "Surrey",
+    "neighborhood": "Guildford",
+    "transitNote": "Bus R1 RapidBus & 320 at Guildford Town Centre (10 min to Surrey Central Stn)",
+    "category": "Entertainment & Events",
+    "payRange": "$18.25/hr (BC min wage baseline + free movie passes)",
+    "shifts": "Fri evenings 5–9 pm + Sat/Sun matinees (10–16 hrs/wk)",
+    "certsRequired": [
+      "Resume: Recommended (1-page school/volunteer resume)",
+      "FoodSafe / First Aid: Not required",
+      "Written parent consent required for ages 14–15"
+    ],
+    "verificationType": "confirmed",
+    "lastChecked": "2026-12-20",
+    "prepTips": [
+      "Expect a friendly group or scenario interview — practice giving a 20-second example of helping a classmate or staying calm when it's busy.",
+      "Mention if you can work holiday breaks and Friday/Saturday evenings; that's Cineplex's peak teen shift window."
+    ],
+    "applyUrl": "https://jobs.cineplex.com/"
+  },
+  {
+    "id": "bby-rec-camp-leader",
+    "title": "Youth Recreation & Day Camp Assistant",
+    "employer": "City of Burnaby Parks & Rec",
+    "minAge": 15,
+    "city": "Burnaby",
+    "neighborhood": "Edmonds",
+    "transitNote": "8 min walk from Edmonds Stn (Expo Line) or Bus 106",
+    "category": "Recreation & Camps",
+    "payRange": "$19.50–$21.75/hr (above BC min wage)",
+    "shifts": "After-school drop-in 3:30–6:30 pm + school break camps",
+    "certsRequired": [
+      "Resume: Required (highlight babysitting, coaching, or volunteering)",
+      "Emergency First Aid + CPR-C: Required (or enrolled before start)",
+      "HIGH FIVE Principles of Healthy Child Development is a strong plus"
+    ],
+    "verificationType": "official",
+    "lastChecked": "2026-12-19",
+    "prepTips": [
+      "Municipal rec jobs love City volunteer hours — if you did Leader-in-Training (LIT) at a Burnaby community centre, put it at the very top of your resume.",
+      "Be ready to explain one quick 5-minute game you could lead for 10 kids if it starts raining outside."
+    ],
+    "applyUrl": "https://www.burnaby.ca/our-city/careers"
+  },
+  {
+    "id": "timhortons-kinggeorge-team",
+    "title": "Team Member (Counter & Beverage Prep)",
+    "employer": "Tim Hortons",
+    "minAge": 15,
+    "city": "Surrey",
+    "neighborhood": "Whalley / City Centre",
+    "transitNote": "Near King George Stn (Expo Line — 2 min walk)",
+    "category": "Food & Cafe",
+    "payRange": "$18.25–$18.75/hr (BC min wage baseline)",
+    "shifts": "After school 3:30–7:30 pm + Sat/Sun morning or afternoon",
+    "certsRequired": [
+      "Resume: Helpful when dropping off in person",
+      "FoodSafe Level 1: Not required (in-store training provided)",
+      "Written parent consent required at age 15"
+    ],
+    "verificationType": "confirmed",
+    "lastChecked": "2026-12-22",
+    "prepTips": [
+      "Drop off a printed availability sheet between 2:00 pm and 3:30 pm on a weekday when the morning and lunch rush is over.",
+      "Highlight punctuality and living close to the Expo Line — reliable arrival for weekend openings wins managers over fast."
+    ],
+    "applyUrl": "https://careers.timhortons.ca/"
+  },
+  {
+    "id": "saveon-lougheed-clerk",
+    "title": "Courtesy Clerk & Shelf Stocker",
+    "employer": "Save-On-Foods",
+    "minAge": 15,
+    "city": "Coquitlam",
+    "neighborhood": "Burquitlam / Lougheed",
+    "transitNote": "Walkable from Lougheed Town Centre Stn (Millennium & Expo Line)",
+    "category": "Retail & Grocery",
+    "payRange": "$18.25–$19.10/hr (union scale starting at BC min wage)",
+    "shifts": "2–3 weeknights 4:30–8:30 pm + 1 weekend shift",
+    "certsRequired": [
+      "Resume: Recommended (online portal)",
+      "No certificates required",
+      "Written parent consent required at age 15"
+    ],
+    "verificationType": "official",
+    "lastChecked": "2026-12-18",
+    "prepTips": [
+      "Apply online first, then politely introduce yourself to the customer service desk with your application confirmation number.",
+      "Emphasize willingness to bag groceries, run carts, and face shelves — courtesy clerks often move up to cashier after 3 months."
+    ],
+    "applyUrl": "https://www.saveonfoods.com/sm/pickup/rsid/1982/careers"
+  },
+  {
+    "id": "vancouver-soccer-ref",
+    "title": "Youth Soccer Referee (Entry Level)",
+    "employer": "Vancouver Youth Soccer Association",
+    "minAge": 14,
+    "city": "Vancouver",
+    "neighborhood": "Kerrisdale & Oakridge Fields",
+    "transitNote": "Bus R4 RapidBus corridor (41st Ave) & Oakridge–41st Stn (Canada Line)",
+    "category": "Recreation & Camps",
+    "payRange": "$22.00–$35.00/game (flat game fee; well above BC min wage)",
+    "shifts": "Sat & Sun mornings/afternoons — self-scheduled around homework",
+    "certsRequired": [
+      "Resume: Not required",
+      "BC Soccer Entry Level Referee Clinic required (1-day course)",
+      "Written parent consent required for ages 14–15"
+    ],
+    "verificationType": "official",
+    "lastChecked": "2026-12-10",
+    "prepTips": [
+      "Sign up for the BC Soccer Entry Level Referee clinic early in the season — spots fill up quickly across Vancouver and Richmond.",
+      "You pick your own weekend turf fields in the scheduling portal, making it one of the easiest jobs to balance with high school exams."
+    ],
+    "applyUrl": "https://www.bcsoccer.net/referees"
+  },
+  {
+    "id": "whitespot-richmond-busser",
+    "title": "Host / Busser (Dining Room Support)",
+    "employer": "White Spot",
+    "minAge": 14,
+    "city": "Richmond",
+    "neighborhood": "City Centre",
+    "transitNote": "4 min walk from Richmond–Brighouse Stn (Canada Line)",
+    "category": "Food & Cafe",
+    "payRange": "$18.25/hr + tip-out (typically +$1.50–$2.50/hr)",
+    "shifts": "Fri–Sun dinner rush 5–9 pm (3–4 hr teen shifts)",
+    "certsRequired": [
+      "Resume: Recommended (even with no prior job)",
+      "FoodSafe Level 1: Not required for host/busser",
+      "Written parent consent required for ages 14–15"
+    ],
+    "verificationType": "confirmed",
+    "lastChecked": "2026-12-21",
+    "prepTips": [
+      "White Spot is a classic first restaurant job in BC — smile, make eye contact, and show you can clear tables quickly without being asked.",
+      "Mention any school club, band, or team leadership to show you handle fast-paced teamwork well."
+    ],
+    "applyUrl": "https://www.whitespot.ca/careers/"
+  },
+  {
+    "id": "londondrugs-brentwood-merch",
+    "title": "Sales & Stock Associate",
+    "employer": "London Drugs",
+    "minAge": 16,
+    "city": "Burnaby",
+    "neighborhood": "Brentwood",
+    "transitNote": "Connected to Brentwood Town Centre Stn (Millennium Line)",
+    "category": "Retail & Grocery",
+    "payRange": "$18.50–$19.75/hr (above BC min wage)",
+    "shifts": "After school 4–8 pm + Sat/Sun shifts (12–20 hrs/wk)",
+    "certsRequired": [
+      "Resume: Required",
+      "No certifications required",
+      "Age 16+: No parent permit or consent form needed in BC"
+    ],
+    "verificationType": "official",
+    "lastChecked": "2026-12-08",
+    "prepTips": [
+      "Specify which department interests you (tech/computers, cosmetics, or general merchandise) in your cover note — it helps store managers route your resume.",
+      "Prepare an example of explaining something clearly to a parent, friend, or customer."
+    ],
+    "applyUrl": "https://careers.londondrugs.com/"
+  },
+  {
+    "id": "starbucks-lonsdale-barista",
+    "title": "Barista (Part-Time Student)",
+    "employer": "Starbucks",
+    "minAge": 16,
+    "city": "North Vancouver",
+    "neighborhood": "Lower Lonsdale",
+    "transitNote": "3 min walk from Lonsdale Quay SeaBus Terminal & R2 RapidBus",
+    "category": "Food & Cafe",
+    "payRange": "$18.50–$19.25/hr + pooled tips & free drinks",
+    "shifts": "After school 3:30–8 pm + Sat/Sun (min ~12 hrs/wk)",
+    "certsRequired": [
+      "Resume: Required (apply via Starbucks Careers)",
+      "FoodSafe Level 1: Helpful bonus, not required to start"
+    ],
+    "verificationType": "official",
+    "lastChecked": "2026-12-19",
+    "prepTips": [
+      "Apply to 3–4 nearby cafes online, then follow up on a Monday morning (managers usually review applications on Mondays).",
+      "In the interview, talk about creating a welcoming vibe and remembering regulars — Starbucks hires for warmth over coffee experience."
+    ],
+    "applyUrl": "https://careers.starbucks.ca/"
+  },
+  {
+    "id": "nvrc-delbrook-lifeguard",
+    "title": "Junior Lifeguard & Swim Instructor",
+    "employer": "North Vancouver Recreation & Culture",
+    "minAge": 15,
+    "city": "North Vancouver",
+    "neighborhood": "Delbrook / Upper Lonsdale",
+    "transitNote": "Bus 229 & 249 direct from Lonsdale Quay SeaBus (15 min)",
+    "category": "Recreation & Camps",
+    "payRange": "$23.50–$27.00/hr (well above BC min wage)",
+    "shifts": "After-school swim lessons 4–7 pm + weekend pool shifts",
+    "certsRequired": [
+      "Resume: Required",
+      "National Lifeguard (NL) Pool & Standard First Aid / CPR-C (15+)",
+      "Lifesaving Society Swim Instructor cert for teaching shifts"
+    ],
+    "verificationType": "official",
+    "lastChecked": "2026-12-20",
+    "prepTips": [
+      "One of the highest-paying teen jobs in Metro Vancouver — if you're 14 right now, start Bronze Medallion & Bronze Cross so you're ready at 15.",
+      "Bring copies of all current Lifesaving Society cards to the wet-screening interview."
+    ],
+    "applyUrl": "https://www.nvrc.ca/about-us/careers"
+  },
+  {
+    "id": "pne-hastings-games",
+    "title": "Playland Games & Guest Services Attendant",
+    "employer": "Pacific National Exhibition (PNE)",
+    "minAge": 15,
+    "city": "Vancouver",
+    "neighborhood": "Hastings–Sunrise",
+    "transitNote": "Bus R5 RapidBus (Hastings St) & 14/16 direct to PNE Gates",
+    "category": "Entertainment & Events",
+    "payRange": "$18.25–$19.00/hr (BC min wage baseline)",
+    "shifts": "Weekends, seasonal fairs, and summer break shifts",
+    "certsRequired": [
+      "Resume: Helpful (online youth hiring portal)",
+      "No certifications required (paid orientation provided)",
+      "Written parent consent required at age 15"
+    ],
+    "verificationType": "community",
+    "lastChecked": "2026-11-12",
+    "prepTips": [
+      "PNE hires hundreds of Metro Vancouver high schoolers each spring/summer and for Fright Nights / Winter Fair — apply early before exam season.",
+      "High energy matters most in the interview: practice greeting guests enthusiastically without sounding scripted."
+    ],
+    "applyUrl": "https://www.pne.ca/jobs/"
+  },
+  {
+    "id": "purdys-coquitlam-sales",
+    "title": "Chocolatier Sales Associate",
+    "employer": "Purdys Chocolatier",
+    "minAge": 16,
+    "city": "Coquitlam",
+    "neighborhood": "Coquitlam Town Centre",
+    "transitNote": "Walkable from Lincoln Stn & Coquitlam Central Stn (Millennium Line)",
+    "category": "Retail & Grocery",
+    "payRange": "$18.25–$19.00/hr (BC min wage baseline + staff discount)",
+    "shifts": "Weeknights 5–9 pm + weekends (seasonal & year-round)",
+    "certsRequired": [
+      "Resume: Required",
+      "FoodSafe / First Aid: Not required"
+    ],
+    "verificationType": "confirmed",
+    "lastChecked": "2026-12-17",
+    "prepTips": [
+      "Purdys loves friendly sample-givers — be ready for a 1-minute mock pitch where you recommend a gift box to a shopper.",
+      "Ask if they are keeping seasonal staff on part-time after holiday peaks; strong weekend reliability often converts to year-round."
+    ],
+    "applyUrl": "https://www.purdys.com/careers"
+  },
+  {
+    "id": "vpl-central-page",
+    "title": "Library Page (Shelving & Sorting)",
+    "employer": "Vancouver Public Library",
+    "minAge": 16,
+    "city": "Vancouver",
+    "neighborhood": "Downtown / Library Square",
+    "transitNote": "5 min walk from Stadium–Chinatown Stn (Expo Line) & Vancouver City Centre (Canada Line)",
+    "category": "Admin & Tech",
+    "payRange": "$21.00–$23.50/hr (unionized municipal rate)",
+    "shifts": "After school 4–8 pm (2–3 shifts/wk) + Sat/Sun daytime",
+    "certsRequired": [
+      "Resume: Required (highlight attention to detail & organization)",
+      "No certificates required",
+      "Brief alphabetical/Dewey Decimal sorting test during hiring"
+    ],
+    "verificationType": "official",
+    "lastChecked": "2026-12-06",
+    "prepTips": [
+      "Practice putting Dewey Decimal call numbers (like 796.334 vs 796.34) in order before the assessment — speed and accuracy are tested.",
+      "Mention if you are comfortable working independently and being on your feet pushing book carts."
+    ],
+    "applyUrl": "https://www.vpl.ca/jobs"
+  },
+  {
+    "id": "dq-newwest-chill",
+    "title": "Chill & Grill Crew (Ice Cream & Counter)",
+    "employer": "Dairy Queen",
+    "minAge": 14,
+    "city": "New Westminster",
+    "neighborhood": "Uptown New West",
+    "transitNote": "Bus 106 / 123 from New Westminster Stn (Expo Line — 6 min ride)",
+    "category": "Food & Cafe",
+    "payRange": "$18.25/hr (BC min wage baseline + tip jar share)",
+    "shifts": "After school 4–8 pm + Sat/Sun afternoon shifts",
+    "certsRequired": [
+      "Resume: Optional (in-store paper form accepted)",
+      "FoodSafe Level 1: Not required",
+      "Written parent consent required for ages 14–15"
+    ],
+    "verificationType": "community",
+    "lastChecked": "2026-12-04",
+    "prepTips": [
+      "Individual DQ franchises hire locally — walk in during a slow weekday afternoon (2–4 pm) dressed neatly with a printed 1-page resume.",
+      "Mention you are eager to learn the Blizzard station and keep counters spotless during evening rushes."
+    ],
+    "applyUrl": "https://www.dairyqueen.com/en-ca/careers/"
+  },
+  {
+    "id": "indigo-kits-bookseller",
+    "title": "Customer Experience Representative (Bookseller)",
+    "employer": "Indigo / Chapters",
+    "minAge": 16,
+    "city": "Vancouver",
+    "neighborhood": "South Granville / Broadway",
+    "transitNote": "Bus 99 B-Line & 10/14 corridor (walkable from Broadway–City Hall Stn)",
+    "category": "Retail & Grocery",
+    "payRange": "$18.25–$18.75/hr (BC min wage baseline + 30% book discount)",
+    "shifts": "After school 4:30–8:30 pm + weekends",
+    "certsRequired": [
+      "Resume: Required",
+      "No certificates required"
+    ],
+    "verificationType": "community",
+    "lastChecked": "2026-11-05",
+    "prepTips": [
+      "Prepare to talk briefly about a book, manga, or gift item you genuinely love and how you'd recommend it to someone shopping for a friend.",
+      "They value tidy visual merchandising as much as book knowledge — mention any organizing or school event setup experience."
+    ],
+    "applyUrl": "https://www.indigo.ca/en-ca/careers/"
+  },
+  {
+    "id": "scienceworld-explainer",
+    "title": "Youth Gallery Facilitator (Part-Time)",
+    "employer": "Science World",
+    "minAge": 17,
+    "city": "Vancouver",
+    "neighborhood": "False Creek",
+    "transitNote": "2 min walk from Main Street–Science World Stn (Expo Line)",
+    "category": "Entertainment & Events",
+    "payRange": "$19.00–$20.50/hr (above BC min wage)",
+    "shifts": "Sat & Sun 9:30 am–5 pm + Pro-D days & holidays",
+    "certsRequired": [
+      "Resume: Required + short interest note",
+      "First Aid is an asset (training often supported)",
+      "Criminal Record Check (handled by employer for youth hires)"
+    ],
+    "verificationType": "official",
+    "lastChecked": "2026-12-19",
+    "prepTips": [
+      "You don't need to be a straight-A physics student — they want curious communicators who enjoy explaining exhibits to kids and tourists.",
+      "If you've volunteered in Future Science Leaders or tutored younger students, highlight it prominently."
+    ],
+    "applyUrl": "https://www.scienceworld.ca/careers/"
+  },
+  {
+    "id": "sportchek-langley-advisor",
+    "title": "Sales Advisor (Footwear & Apparel)",
+    "employer": "Sport Chek",
+    "minAge": 17,
+    "city": "Langley",
+    "neighborhood": "Willowbrook",
+    "transitNote": "Bus 502 / 503 Rapid corridor at Willowbrook Mall (direct to Surrey Central Stn)",
+    "category": "Retail & Grocery",
+    "payRange": "$18.25–$19.25/hr (BC min wage baseline + gear discounts)",
+    "shifts": "Thu/Fri evenings 5–9 pm + Sat/Sun shifts",
+    "certsRequired": [
+      "Resume: Required",
+      "No certifications required"
+    ],
+    "verificationType": "confirmed",
+    "lastChecked": "2026-12-22",
+    "prepTips": [
+      "Mention any school sports, running, gym, or hiking hobbies — product familiarity makes the floor interview effortless.",
+      "Show you're comfortable approaching customers with open-ended questions like 'What sport or activity are you shopping for today?'"
+    ],
+    "applyUrl": "https://corp.canadiantire.ca/English/careers/"
+  },
+  {
+    "id": "ikea-coquitlam-warehouse",
+    "title": "Goods Flow & Click-and-Collect Associate",
+    "employer": "IKEA Coquitlam",
+    "minAge": 18,
+    "city": "Coquitlam",
+    "neighborhood": "United Boulevard",
+    "transitNote": "Bus 159 direct from Braid Stn (Expo Line) & Coquitlam Central",
+    "category": "Retail & Grocery",
+    "payRange": "$20.00–$21.50/hr (above BC min wage + transit/meal perks)",
+    "shifts": "Early evenings 5–10 pm or weekend mornings (16–24 hrs/wk)",
+    "certsRequired": [
+      "Resume: Required",
+      "Steel-toe safety footwear (often subsidized after probation)",
+      "18+ required due to warehouse/pallet equipment safety rules"
+    ],
+    "verificationType": "official",
+    "lastChecked": "2026-12-21",
+    "prepTips": [
+      "IKEA's interview focuses heavily on their team values (togetherness, cost-consciousness, simplicity) — prepare one story about fixing a small problem with a team.",
+      "Check Bus 159 schedules before picking early-morning shifts so your commute from Braid Stn lines up smoothly."
+    ],
+    "applyUrl": "https://www.ikea.com/ca/en/this-is-ikea/work-with-us/"
+  },
+  {
+    "id": "earls-commercial-server",
+    "title": "Food Runner / Apprentice Server",
+    "employer": "Earls Kitchen + Bar",
+    "minAge": 18,
+    "city": "Vancouver",
+    "neighborhood": "Yaletown / False Creek",
+    "transitNote": "4 min walk from Yaletown–Roundhouse Stn (Canada Line)",
+    "category": "Food & Cafe",
+    "payRange": "$18.25/hr + strong tip-out (BC min wage baseline)",
+    "shifts": "Thu–Sun evenings 5–10:30 pm (great for post-secondary/gap year)",
+    "certsRequired": [
+      "Resume: Required",
+      "Serving It Right (SIR) required in BC to handle alcohol (19+ to serve liquor solo; 18+ can run food/support)",
+      "FoodSafe Level 1 is an asset"
+    ],
+    "verificationType": "confirmed",
+    "lastChecked": "2026-12-20",
+    "prepTips": [
+      "Getting your online BC FoodSafe Level 1 certificate beforehand immediately puts your resume ahead of other first-time restaurant applicants.",
+      "Highlight pace, memory, and calmness during dinner rushes — food runners frequently promote to full server once they turn 19."
+    ],
+    "applyUrl": "https://earls.ca/careers/"
+  },
+  {
+    "id": "delta-parks-gardens",
+    "title": "Seasonal Parks & Community Event Crew",
+    "employer": "City of Delta",
+    "minAge": 18,
+    "city": "Delta",
+    "neighborhood": "Ladner / North Delta",
+    "transitNote": "Bus 601 (Bridgeport Stn Canada Line) & 319 (Scott Rd Stn Expo Line)",
+    "category": "Outdoors & Seasonal",
+    "payRange": "$23.00–$26.00/hr (union municipal seasonal rate)",
+    "shifts": "Weekend events & full-time May–Aug summer student term",
+    "certsRequired": [
+      "Resume: Required",
+      "Class 5 or N driver's licence often preferred for parks trucks (event crew transit-friendly)",
+      "18+ required for powered grounds equipment under WorkSafeBC"
+    ],
+    "verificationType": "community",
+    "lastChecked": "2026-10-28",
+    "prepTips": [
+      "Municipal summer postings open between January and March — save this listing in your Tracker now so you catch the opening window.",
+      "Mention any outdoor sports, landscaping, or community volunteer work showing you're reliable in rain or shine."
+    ],
+    "applyUrl": "https://www.delta.ca/your-government/careers"
+  }
+]
